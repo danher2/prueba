@@ -62,4 +62,4 @@ Edit .gitlab-ci.yml only. Make exactly these changes:
    line. Keep the three mkdir lines.
 
 Do not change package.json, package-lock.json or anything else.
-Show the diff.
+Show the diff..
