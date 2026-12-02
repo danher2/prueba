@@ -117,3 +117,7 @@ c. Do NOT change react-router or react-router-dom.
 9. Start the local dev server and confirm it starts without errors.
 
 Show the full diff of package.json and .gitlab-ci.yml.
+
+
+npm ls react react-dom react-router react-router-dom
+Select-String -Path src\**\*.js*,src\**\*.ts* -Pattern "createBrowserRouter|createHashRouter|loader|useLoaderData|json\(|defer\(" -List
