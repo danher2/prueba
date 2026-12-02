@@ -45,3 +45,21 @@ After Copilot makes the edits:
    - The accessibility tests actually run.
 
 If `cypress_setup` fails while downloading the binary, the 15.17.0 zip isn't in Artifactory yet. That's a separate, quick request to whoever manages `static/cypress/`.
+
+
+Edit .gitlab-ci.yml only. Make exactly these changes:
+
+1. In variables, change CYPRESS_IMAGE to:
+   "docker-prod.repo.usaa.com/usaa/grp-pc-claims-innovation/pc-claims-node-cypress-ci:2.0.0"
+   Keep CYPRESS_INSTALL_BINARY pointing to .../cypress/15.17.0/linux/cypress.zip.
+
+2. In cypress_setup script, keep only "npm ci". Remove
+   "npx cypress verify" and "! npm ls extract-zip".
+
+3. In test:accessibility:node:review, test:accessibility:node:test and
+   test:accessibility:node:stage before_script, remove "node -v",
+   "npx cypress version", "npx cypress verify" and any "which xvfb-run"
+   line. Keep the three mkdir lines.
+
+Do not change package.json, package-lock.json or anything else.
+Show the diff.
