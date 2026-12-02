@@ -63,3 +63,57 @@ Edit .gitlab-ci.yml only. Make exactly these changes:
 
 Do not change package.json, package-lock.json or anything else.
 Show the diff..
+
+
+
+
+Make ONLY the changes below. No other scripts, CI lines, dependencies
+or refactors.
+
+=== PART 1: Cypress fix (minimal, removes extract-zip@2.0.1) ===
+
+package.json:
+1. Set devDependency "cypress" to exactly "15.17.0".
+2. In the "test:accessibility" script, remove the "xvfb-run -a " prefix.
+   Keep the rest of the script identical.
+
+.gitlab-ci.yml:
+3. variables -> CYPRESS_IMAGE:
+   "docker-prod.repo.usaa.com/usaa/grp-pc-claims-innovation/pc-claims-node-cypress-ci:2.0.0"
+4. variables -> CYPRESS_INSTALL_BINARY:
+   https://repo.usaa.com/artifactory/static/cypress/15.17.0/linux/cypress.zip
+5. cypress_setup script: change "npm i cypress;" to "npm i cypress@15.17.0;"
+Change nothing else in .gitlab-ci.yml.
+
+=== PART 2: Dependency vulnerabilities (from security scan) ===
+
+All found in package-lock.json. Fix each to the version listed:
+
+| # | Package          | Current | Vulnerability                                   | CVE             | Fixed in           |
+|---|------------------|---------|-------------------------------------------------|-----------------|--------------------|
+| 1 | websocket-driver | 0.7.5   | DoS via malformed Sec-WebSocket-Key1 header     | CVE-2026-140003 | 0.8.0+             |
+| 2 | websocket-driver | 0.7.5   | Memory exhaustion, zero-length fragmented frames| CVE-2026-140001 | 0.8.1+             |
+| 3 | cross-spawn      | 6.0.6   | Command injection on Windows (batch files)      | CVE-2026-137199 | 6.0.7+ / 7.1.0+    |
+| 4 | terser           | 5.46.0  | Input sourcemap sourcesContent leak             | CVE-2026-140012 | 5.51.3+ (stay 5.x) |
+
+How to fix:
+a. Run "npm ls websocket-driver", "npm ls cross-spawn", "npm ls terser"
+   and show which packages pull each one in.
+b. Add entries under "overrides" in package.json (do not upgrade parent
+   packages):
+   - websocket-driver: latest published version (must be >=0.8.1)
+   - cross-spawn: every 6.x copy >=6.0.7; every 7.x copy >=7.1.0
+   - terser: >=5.51.3, stay on 5.x
+c. Do NOT change react-router or react-router-dom.
+
+=== PART 3: Regenerate and verify ===
+
+6. In PowerShell: $env:CYPRESS_INSTALL_BINARY=0; npm install
+7. Run and show output:
+   npm ls cypress extract-zip websocket-driver cross-spawn terser
+   Expected: cypress@15.17.0, extract-zip empty, websocket-driver >=0.8.1,
+   cross-spawn >=6.0.7 (6.x) / >=7.1.0 (7.x), terser >=5.51.3.
+8. Run "npm run build" and the unit tests, and report results.
+9. Start the local dev server and confirm it starts without errors.
+
+Show the full diff of package.json and .gitlab-ci.yml.
